@@ -144,9 +144,9 @@ class ProviderSpec:
     extract_thinking_blocks: bool = False
 
     # Strip ``reasoning_content`` from assistant history messages before
-    # sending. Mistral validates its request schema strictly and 400s on
-    # any extra fields; other providers (DeepSeek) require this key on the
-    # wire to keep thinking-mode history intact.
+    # sending. Mistral and Groq validate their request schema strictly and
+    # 400 on any extra fields; other providers (DeepSeek) require this key
+    # on the wire to keep thinking-mode history intact.
     strip_history_reasoning_content: bool = False
 
     @property
@@ -901,6 +901,10 @@ PROVIDERS: tuple[ProviderSpec, ...] = (
         display_name="Groq",
         backend="openai_compat",
         default_api_base="https://api.groq.com/openai/v1",
+        # Groq rejects a replayed assistant turn that carries reasoning_content
+        # produced by another provider, which is what fallback_models and a
+        # /model switch put into the history.
+        strip_history_reasoning_content=True,
     ),
     # AssemblyAI: voice transcription only. It appears in provider settings so
     # users can manage credentials, but WebUI excludes it from chat model pickers.
